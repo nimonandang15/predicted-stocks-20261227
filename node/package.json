@@ -1,0 +1,1 @@
+{"description":"Conservative diversified US large-cap paper-trading bot for predicted-stocks-week-01","engines":{"node":">=22"},"name":"steady-harbor-equity","private":true,"scripts":{"bind":"node bind.mjs","bot":"node bot.mjs"},"type":"module","version":"1.0.0"}

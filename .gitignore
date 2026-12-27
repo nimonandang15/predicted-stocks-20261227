@@ -1,0 +1,4 @@
+node/state.json
+node/bot.log
+*.log
+.env
