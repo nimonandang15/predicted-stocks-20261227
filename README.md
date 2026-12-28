@@ -15,7 +15,8 @@ leverage. This entry joins for the final three sessions (Mon 28 – Wed 30 Dec
 
 - Universe: SPY, QQQ, AAPL, MSFT, NVDA, AMZN, GOOGL, JPM — long only, no leverage.
 - Signal: blend of today's return versus the previous close and trend versus
-  the 20-bar (5-minute) moving average; only positive scores get capital.
+  the 20-bar (5-minute) moving average; positive scores share the budget, and
+  on a quiet tape the three least-weak names hold small 2% starter weights.
 - Sizing: max 8% of equity per name, max 56% gross, the rest in cash.
 - Risk: 2.5% stop-loss per name, full flatten into the final session's close.
 - Every race order is tagged `mf1.<commit8>.<n>`; see [STRATEGY.md](STRATEGY.md)

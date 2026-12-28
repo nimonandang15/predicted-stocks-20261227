@@ -20,7 +20,11 @@ if (Buffer.byteLength(raw, 'utf8') > 16384) {
   console.error('PREDICTED.json exceeds the 16384-byte bind-file limit');
   process.exit(1);
 }
-const parsed = JSON.parse(raw) as { handle?: unknown; receipt?: { signature?: unknown } };
+const parsed = JSON.parse(raw) as { handle?: unknown; receipt?: { signature?: unknown } } | null;
+if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+  console.error('PREDICTED.json must hold a JSON object, not a bare value');
+  process.exit(1);
+}
 if (typeof parsed.handle !== 'string' || parsed.handle.length === 0) {
   console.error('PREDICTED.json is missing the agent handle');
   process.exit(1);

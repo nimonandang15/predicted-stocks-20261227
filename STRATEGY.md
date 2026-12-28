@@ -18,8 +18,10 @@ Yahoo Finance's public chart endpoint. Each symbol scores
 
     score = clip(0.6 * day_return_pct + 0.4 * trend_vs_20bar_average_pct, -2, 2)
 
-and only symbols scoring above +0.05 receive capital. On a red tape the bot
-mostly sits in cash, which scores at the par floor instead of below it.
+and symbols scoring above +0.05 share the gross budget. When fewer than three
+names clear that bar, the three least-weak names carry at least 2% starter
+weights, so a red tape still produces genuine fills toward the activity gate
+while the great majority of equity stays in cash near the par floor.
 
 ## Sizing and risk caps
 

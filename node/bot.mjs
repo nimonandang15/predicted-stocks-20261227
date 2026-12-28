@@ -7,8 +7,9 @@
 // Strategy, tuned for MPPM(gamma = 10) where variance is penalised steeply:
 //   * Universe: eight liquid US large caps / index ETFs, long only, no leverage.
 //   * Signal: each symbol scores on (a) today's return versus the previous close
-//     and (b) price versus its 20-bar (5-minute) moving average. Only symbols
-//     with a positive score receive capital; the rest stay in cash.
+//     and (b) price versus its 20-bar (5-minute) moving average. Positive
+//     scores share the budget; a quiet tape leaves 2% starter weights on the
+//     three least-weak names so the fill gate keeps making progress.
 //   * Sizing: at most 8% of equity per symbol and at most 56% gross exposure,
 //     scaled down further when the cross-sectional signal is weak. Small,
 //     diversified positions keep daily sigma low, which gamma = 10 rewards.
@@ -202,14 +203,26 @@ async function tick(ctx) {
   }
   if (quotes.size === 0) return;
 
-  // Target weights: positive scores share the gross budget in proportion to
-  // score, each capped at MAX_SYMBOL_FRAC; weak tape means mostly cash.
+  // Harbor-light sizing: names clearing the momentum bar split the gross
+  // budget by score strength, never breaching the per-name ceiling.
   const positive = [...quotes.entries()].filter(([, q]) => q.score > 0.05);
   const scoreSum = positive.reduce((sum, [, q]) => sum + q.score, 0);
   const targets = new Map();
   for (const [symbol, quote] of positive) {
     const share = scoreSum > 0 ? quote.score / scoreSum : 0;
     targets.set(symbol, Math.min(MAX_SYMBOL_FRAC, MAX_GROSS_FRAC * share));
+  }
+  // Quiet-tape starter sleeve: when fewer than three names clear the bar,
+  // the three least-weak names still carry a modest two-percent toehold.
+  // That keeps genuine fills flowing toward the activity gate on red days
+  // while the sleeve's six-percent footprint stays far inside both caps,
+  // and the stop-loss bench below can still veto any starter name.
+  if (positive.length < 3) {
+    const rankedByScore = [...quotes.entries()].sort((a, b) => b[1].score - a[1].score);
+    for (const [symbol] of rankedByScore.slice(0, 3)) {
+      const starterWeight = Math.min(MAX_SYMBOL_FRAC, 0.02);
+      targets.set(symbol, Math.max(targets.get(symbol) ?? 0, starterWeight));
+    }
   }
 
   for (const symbol of UNIVERSE) {
